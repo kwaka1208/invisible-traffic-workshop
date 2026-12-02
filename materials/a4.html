@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>印刷用教材 A4</title>
+<style>
+:root{--c-bg:#e9e5dc;--c-paper:#ffffff;--c-text:#202f55;--c-muted:#6b6a66;--c-line:#9aa3b5;--c-accent:#c2734a;
+--font:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{color-scheme:light}
+body{background:var(--c-bg);color:var(--c-text);font-family:var(--font);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.guide{max-width:210mm;margin:12mm auto 0;padding:0 4mm;font-size:14px;line-height:1.7}
+.guide h1{font-size:20px;margin-bottom:6px}
+.page{position:relative;width:210mm;height:297mm;margin:8mm auto;background:var(--c-paper);padding:10mm;box-shadow:0 1px 6px rgba(0,0,0,.15);overflow:hidden}
+.ph{font-size:5mm;margin-bottom:4mm;display:flex;gap:4mm;align-items:baseline}
+.ph small{font-size:3.2mm;font-weight:400;color:var(--c-muted)}
+.foot{position:absolute;left:10mm;right:10mm;bottom:5mm;font-size:2.6mm;color:var(--c-muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr}
+.g8{grid-template-rows:repeat(4,63mm)}
+.g4{grid-template-rows:repeat(2,126mm)}
+.card{border:0.3mm dashed var(--c-line);margin:-0.15mm;padding:5mm 6mm;display:flex;flex-direction:column}
+.no{font-family:var(--mono);font-size:3mm;font-weight:700;color:var(--c-accent);letter-spacing:.05em}
+.domain{font-family:var(--mono);font-size:4.4mm;font-weight:700;margin:3.5mm 0 3mm;overflow-wrap:anywhere;line-height:1.3}
+.desc{font-size:3.7mm;line-height:1.6}
+.hint h2{font-size:5mm;margin:3mm 0 5mm}
+.hint ol{padding-left:6mm;display:flex;flex-direction:column;gap:5mm;font-size:4mm;line-height:1.6}
+.tent{position:absolute;inset:10mm 10mm 18mm;display:flex;flex-direction:column}
+.half{flex:1;display:flex;align-items:center;justify-content:center}
+.half+.half{border-top:0.4mm dashed var(--c-line)}
+.half span{font-size:60mm;font-weight:800;letter-spacing:.05em}
+.flip{transform:rotate(180deg)}
+.fold{position:absolute;left:10mm;bottom:11mm;font-size:3mm;color:var(--c-muted)}
+.survey .q{margin-bottom:6mm}
+.survey h2{font-size:4.2mm;margin-bottom:2.5mm}
+.scale{display:flex;gap:7mm;font-size:4mm}
+.box{height:34mm;border:0.3mm solid var(--c-line);border-radius:2mm}
+.thanks{font-size:3.8mm;color:var(--c-muted);margin-top:2mm}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:none}.guide{display:none}.page{margin:0;box-shadow:none;break-after:page}}
+</style>
+</head>
+<body>
+<div class="guide"><h1>印刷用教材（A4）</h1><p>Chrome か Edge で開き、印刷します。用紙は <b>A4・縦</b>、余白は「なし」、倍率は「100%（実際のサイズ）」にしてください。ログカードは1班に1セット（3ページ）、予備を含めて4セット印刷します。詳しい部数は <code>materials/README.md</code> を見てください。</p></div>
+<section class="page "><h1 class="ph">ログカード（1/3）<small>点線で切り離す。1班に1セット</small></h1><div class="grid g8"><div class="card log"><span class="no">LOG 01</span><p class="domain">mail.office-suite.example</p><p class="desc">会社のメール</p></div><div class="card log"><span class="no">LOG 02</span><p class="domain">meet.video-call.example</p><p class="desc">Web会議</p></div><div class="card log"><span class="no">LOG 03</span><p class="domain">kintai.hr-cloud.example</p><p class="desc">勤怠の打刻</p></div><div class="card log"><span class="no">LOG 04</span><p class="domain">cdn.fontbox.example</p><p class="desc">Webページの文字の形（フォント）を配る。多くのサイトが使っている</p></div><div class="card log"><span class="no">LOG 05</span><p class="domain">update.os-vendor.example</p><p class="desc">PCのセキュリティ更新</p></div><div class="card log"><span class="no">LOG 06</span><p class="domain">ads.adnet-one.example</p><p class="desc">広告の配信。ニュースサイトを開くたびに通信する</p></div><div class="card log"><span class="no">LOG 07</span><p class="domain">track.pixel-tag.example</p><p class="desc">どのページを見たかを記録し、広告会社に送る</p></div><div class="card log"><span class="no">LOG 08</span><p class="domain">retarget.shopads.example</p><p class="desc">一度見た商品の広告を、別のサイトでも表示する</p></div></div><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+<section class="page "><h1 class="ph">ログカード（2/3）<small>点線で切り離す。1班に1セット</small></h1><div class="grid g8"><div class="card log"><span class="no">LOG 09</span><p class="domain">analytics.our-site-stats.example</p><p class="desc">自社サイトのアクセス解析。マーケティング部が毎週使っている</p></div><div class="card log"><span class="no">LOG 10</span><p class="domain">share.social-button.example</p><p class="desc">「いいね」ボタン。押さなくても閲覧が記録される</p></div><div class="card log"><span class="no">LOG 11</span><p class="domain">telemetry.os-vendor.example</p><p class="desc">PCの利用状況をメーカーに送る。不具合の改善に使われる</p></div><div class="card log"><span class="no">LOG 12</span><p class="domain">crash.app-report.example</p><p class="desc">アプリが落ちたときに報告を送る</p></div><div class="card log"><span class="no">LOG 13</span><p class="domain">video.stream-tube.example</p><p class="desc">動画サイト。研修動画にも、息抜きにも使われる</p></div><div class="card log"><span class="no">LOG 14</span><p class="domain">sns.chirp.example</p><p class="desc">SNS。広報部が公式アカウントを運用している</p></div><div class="card log"><span class="no">LOG 15</span><p class="domain">game.casual-play.example</p><p class="desc">ブラウザゲーム。昼休みに通信が増える</p></div><div class="card log"><span class="no">LOG 16</span><p class="domain">ai.chat-assist.example</p><p class="desc">生成AIサービス。業務で使ってよいかは社内で決まっていない</p></div></div><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+<section class="page "><h1 class="ph">ログカード（3/3）<small>点線で切り離す。1班に1セット</small></h1><div class="grid g8"><div class="card log"><span class="no">LOG 17</span><p class="domain">cloud.file-share.example</p><p class="desc">個人向けのファイル共有。社外とのやり取りに便利だが、会社の許可はない</p></div><div class="card log"><span class="no">LOG 18</span><p class="domain">secure-login-office-suite.example</p><p class="desc">会社のメールとそっくりの名前。昨日初めて現れ、3人がアクセスした</p></div><div class="card log"><span class="no">LOG 19</span><p class="domain">x7f9q2.example</p><p class="desc">意味のわからない名前。深夜2時に、1台のPCから定期的に通信している</p></div><div class="card log"><span class="no">LOG 20</span><p class="domain">free-coupon-get.example</p><p class="desc">「当選しました」メールのリンク先</p></div><div class="card blank"></div><div class="card blank"></div><div class="card blank"></div><div class="card blank"></div></div><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+<section class="page "><h1 class="ph">観点カード<small>点線で切り離す。手が止まった班に渡す</small></h1><div class="grid g4"><div class="card hint"><span class="no">HINT</span><h2>迷ったら、この3つを考える</h2><ol><li><b>誰が困る？</b><br>これを止めたら、困るのは誰でしょう</li><li><b>どこへ行く？</b><br>これを通したら、情報はどこへ行くでしょう</li><li><b>何で見分ける？</b><br>初めて見る名前のとき、何を手がかりにしますか</li></ol></div><div class="card hint"><span class="no">HINT</span><h2>迷ったら、この3つを考える</h2><ol><li><b>誰が困る？</b><br>これを止めたら、困るのは誰でしょう</li><li><b>どこへ行く？</b><br>これを通したら、情報はどこへ行くでしょう</li><li><b>何で見分ける？</b><br>初めて見る名前のとき、何を手がかりにしますか</li></ol></div><div class="card hint"><span class="no">HINT</span><h2>迷ったら、この3つを考える</h2><ol><li><b>誰が困る？</b><br>これを止めたら、困るのは誰でしょう</li><li><b>どこへ行く？</b><br>これを通したら、情報はどこへ行くでしょう</li><li><b>何で見分ける？</b><br>初めて見る名前のとき、何を手がかりにしますか</li></ol></div><div class="card hint"><span class="no">HINT</span><h2>迷ったら、この3つを考える</h2><ol><li><b>誰が困る？</b><br>これを止めたら、困るのは誰でしょう</li><li><b>どこへ行く？</b><br>これを通したら、情報はどこへ行くでしょう</li><li><b>何で見分ける？</b><br>初めて見る名前のとき、何を手がかりにしますか</li></ol></div></div><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+<section class="page tentpage"><div class="tent"><div class="half flip"><span>1班</span></div><div class="half"><span>1班</span></div></div><p class="fold">中央の線で山折りにして、机に立てる</p><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+<section class="page tentpage"><div class="tent"><div class="half flip"><span>2班</span></div><div class="half"><span>2班</span></div></div><p class="fold">中央の線で山折りにして、机に立てる</p><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+<section class="page tentpage"><div class="tent"><div class="half flip"><span>3班</span></div><div class="half"><span>3班</span></div></div><p class="fold">中央の線で山折りにして、机に立てる</p><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+<section class="page survey"><h1 class="ph">アンケート<small>「見えない通信を見てみよう」</small></h1>
+<div class="q"><h2>1. 今日の体験で、ネットの見え方は変わりましたか？</h2>
+<p class="scale"><span>□ とても変わった</span><span>□ 少し変わった</span><span>□ あまり変わらない</span><span>□ 変わらない</span></p></div>
+<div class="q"><h2>2. いちばん心が動いた場面はどこでしたか？</h2><div class="box"></div></div>
+<div class="q"><h2>3. 明日、誰かに話すとしたら、何を話しますか？</h2><div class="box"></div></div>
+<div class="q"><h2>4. もっと知りたくなったことはありますか？</h2><div class="box"></div></div>
+<div class="q"><h2>5. 進め方について、気づいたことがあれば教えてください</h2><div class="box"></div></div>
+<p class="thanks">ご協力ありがとうございました。</p><footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer></section>
+</body>
+</html>

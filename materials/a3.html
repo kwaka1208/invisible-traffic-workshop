@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>印刷用教材 A3</title>
+<style>
+:root {
+  --c-bg: #e9e5dc;
+  --c-paper: #ffffff;
+  --c-text: #202f55;
+  --c-muted: #6b6a66;
+  --c-line: #9aa3b5;
+  --c-accent: #c2734a;
+  --c-stop: #b5473a;
+  --c-pass: #2f7a5c;
+  --c-hold: #8a7a2f;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light; }
+body { background: var(--c-bg); color: var(--c-text); font-family: var(--font); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.guide { max-width: 420mm; margin: 12mm auto 0; padding: 0 4mm; font-size: 14px; line-height: 1.7; }
+.guide h1 { font-size: 20px; margin-bottom: 6px; }
+.page { position: relative; width: 420mm; height: 297mm; margin: 8mm auto; background: var(--c-paper); padding: 12mm; box-shadow: 0 1px 6px rgba(0,0,0,.15); overflow: hidden; display: flex; flex-direction: column; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 7mm; }
+.head h1 { font-size: 11mm; letter-spacing: .02em; }
+.head p { font-size: 4.2mm; color: var(--c-muted); margin-top: 2mm; }
+.team { font-size: 6mm; border-bottom: 0.4mm solid var(--c-text); padding: 0 2mm 1mm; min-width: 60mm; }
+.foot { position: absolute; left: 12mm; right: 12mm; bottom: 5mm; font-size: 3mm; color: var(--c-muted); }
+
+/* 仕分けシート */
+.zones { flex: 1; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; margin-bottom: 6mm; }
+.zone { border: 0.6mm solid currentColor; border-radius: 4mm; display: flex; flex-direction: column; }
+.zone h2 { font-size: 14mm; text-align: center; padding: 4mm 0 2mm; }
+.zone p { font-size: 4mm; text-align: center; color: var(--c-muted); }
+.zone.stop { color: var(--c-stop); }
+.zone.pass { color: var(--c-pass); }
+.zone.hold { color: var(--c-hold); border-style: dashed; }
+
+/* ルールシート */
+.rules { flex: 1; display: flex; flex-direction: column; gap: 5mm; margin-bottom: 6mm; }
+.rule { flex: 1; border: 0.4mm solid var(--c-line); border-radius: 3mm; padding: 4mm 6mm; display: grid; grid-template-columns: 34mm 1fr; column-gap: 6mm; }
+.rule .n { grid-row: span 2; font-size: 9mm; font-weight: 800; color: var(--c-accent); align-self: center; }
+.rule .line { font-size: 6mm; display: flex; align-items: flex-end; gap: 3mm; border-bottom: 0.3mm dashed var(--c-line); padding-bottom: 2mm; }
+.rule .line .blank { flex: 1; }
+.rule .why { font-size: 5mm; color: var(--c-muted); padding-top: 3mm; }
+.rule.extra { border-style: dashed; flex: 0.8; }
+.choice { white-space: nowrap; }
+
+@page { size: A3 landscape; margin: 0; }
+@media print {
+  body { background: none; }
+  .guide { display: none; }
+  .page { margin: 0; box-shadow: none; break-after: page; }
+}
+</style>
+</head>
+<body>
+
+<div class="guide">
+  <h1>印刷用教材（A3）</h1>
+  <p>Chrome か Edge で開き、印刷します。用紙は <b>A3・横</b>、余白は「なし」、倍率は「100%（実際のサイズ）」にしてください。A3が使えない場合は、A4で「用紙に合わせる」にしても使えます（カードが少しはみ出します）。</p>
+</div>
+
+<!-- 仕分けシート -->
+<section class="page">
+  <div class="head">
+    <div>
+      <h1>通信ログ 仕分けシート</h1>
+      <p>ログカードを話し合いながら、3つの枠に置いてください。決めきれないものは「保留」へ。</p>
+    </div>
+    <div class="team">班：</div>
+  </div>
+  <div class="zones">
+    <div class="zone stop"><h2>止める</h2><p>この通信はブロックする</p></div>
+    <div class="zone pass"><h2>通す</h2><p>この通信は許可する</p></div>
+    <div class="zone hold"><h2>保留</h2><p>まだ決められない・意見が分かれた</p></div>
+  </div>
+  <footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer>
+</section>
+
+<!-- ルールシート -->
+<section class="page">
+  <div class="head">
+    <div>
+      <h1>わが社の通信ルール</h1>
+      <p>仕分けで話したことを、3か条にまとめてください。1か条でも構いません。</p>
+    </div>
+    <div class="team">班：</div>
+  </div>
+  <div class="rules">
+    <div class="rule">
+      <span class="n">第1条</span>
+      <div class="line"><span class="blank"></span><span class="choice">な通信は、止める ・ 通す 。</span></div>
+      <div class="why">なぜなら</div>
+    </div>
+    <div class="rule">
+      <span class="n">第2条</span>
+      <div class="line"><span class="blank"></span><span class="choice">な通信は、止める ・ 通す 。</span></div>
+      <div class="why">なぜなら</div>
+    </div>
+    <div class="rule">
+      <span class="n">第3条</span>
+      <div class="line"><span class="blank"></span><span class="choice">な通信は、止める ・ 通す 。</span></div>
+      <div class="why">なぜなら</div>
+    </div>
+    <div class="rule extra">
+      <span class="n">例外</span>
+      <div class="line"><span class="blank"></span><span class="choice">のときだけ、</span></div>
+      <div class="why">（早くできた班だけ）例：研修動画のときだけ、動画サイトを通す</div>
+    </div>
+  </div>
+  <footer class="foot">© crossroads inc.　|　CC BY-SA 4.0　|　invisible-traffic-workshop</footer>
+</section>
+
+</body>
+</html>

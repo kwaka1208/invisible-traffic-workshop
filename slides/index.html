@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見えない通信を見てみよう</title>
+
+<!-- OGP（公開先が決まったら og:image / og:url を差し替える） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="見えない通信を見てみよう">
+<meta property="og:description" content="Raspberry PiとPi-holeで、ふだん見えない通信を見える化する90分の研修スライド">
+
+<!-- reveal.js 6系。バージョンは最新パッチに固定する（latest は使わない）。
+     6系はプラグインのパスが dist/plugin/ 配下になる（5系の plugin/ とは異なる） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.2/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@6.0.2/dist/plugin/highlight/monokai.css">
+
+<style>
+/* ===========================================================
+   1. 配色セット
+   ここを編集すれば配色を追加・変更できる。
+   使う配色は下の DECK_CONFIG.theme（または画面右下のスイッチャー）で選ぶ。
+   =========================================================== */
+:root,
+[data-theme="navy"] {            /* 既定: ベージュ地 × ネイビー #202f55 */
+  --c-bg:        #f5f1e9;
+  --c-surface:   #fffdf8;
+  --c-text:      #202f55;
+  --c-primary:   #202f55;
+  --c-secondary: #4a6ea8;
+  --c-accent:    #c2734a;
+  --c-muted:     #7b7a75;
+  --c-line:      #dfd8ca;
+  --c-on-primary:#fffdf8;
+  --c-code-bg:   #1a2440;
+}
+[data-theme="forest"] {          /* 生成り地 × 深緑 */
+  --c-bg:        #f3f0e6;
+  --c-surface:   #fcfaf4;
+  --c-text:      #1f3329;
+  --c-primary:   #1f4d3a;
+  --c-secondary: #3f7a5c;
+  --c-accent:    #b07c14;
+  --c-muted:     #767566;
+  --c-line:      #dcd6c4;
+  --c-on-primary:#fcfaf4;
+  --c-code-bg:   #1a2e25;
+}
+[data-theme="bordeaux"] {        /* クリーム地 × ボルドー */
+  --c-bg:        #f7f1ea;
+  --c-surface:   #fffbf6;
+  --c-text:      #3a1d25;
+  --c-primary:   #6e2236;
+  --c-secondary: #9a4a5a;
+  --c-accent:    #a07a22;
+  --c-muted:     #857570;
+  --c-line:      #e4d6cc;
+  --c-on-primary:#fffbf6;
+  --c-code-bg:   #2e1a20;
+}
+[data-theme="teal-orange"] {     /* 白地 × ティール × オレンジ */
+  --c-bg:        #fafaf8;
+  --c-surface:   #ffffff;
+  --c-text:      #17363a;
+  --c-primary:   #0f5f66;
+  --c-secondary: #1f8a93;
+  --c-accent:    #d65f1f;
+  --c-muted:     #6f7c7e;
+  --c-line:      #d9e2e2;
+  --c-on-primary:#ffffff;
+  --c-code-bg:   #0f2c30;
+}
+[data-theme="dark"] {            /* チャコール地 × ライトブルー（暗い会場向け） */
+  --c-bg:        #1c2230;
+  --c-surface:   #252c3d;
+  --c-text:      #e6eaf2;
+  --c-primary:   #8fc1e3;
+  --c-secondary: #a9c8f0;
+  --c-accent:    #f08a6b;
+  --c-muted:     #9aa3b5;
+  --c-line:      #3a4357;
+  --c-on-primary:#162030;
+  --c-code-bg:   #12161f;
+}
+[data-theme="mono"] {            /* 印刷・配布物向けの無彩色 */
+  --c-bg:        #f4f4f2;
+  --c-surface:   #ffffff;
+  --c-text:      #1c1c1c;
+  --c-primary:   #2e2e2e;
+  --c-secondary: #5c5c5c;
+  --c-accent:    #8a6a2f;
+  --c-muted:     #767676;
+  --c-line:      #d8d8d4;
+  --c-on-primary:#ffffff;
+  --c-code-bg:   #232323;
+}
+
+/* dark のみ: キーカラーが明るいため、区切り面を暗い面に切り替え、矢印を明るくする */
+[data-theme="dark"] .reveal section.section-break { background: var(--c-surface); color: var(--c-text); border-left: 18px solid var(--c-primary); padding-left: calc(var(--pad-x) - 18px); }
+[data-theme="dark"] .reveal section.section-break h2 { color: var(--c-text); }
+[data-theme="dark"] .reveal section.section-break .slide-footer { color: var(--c-muted); border-top-color: var(--c-line); left: calc(var(--pad-x) - 18px); }
+[data-theme="dark"] .reveal section.section-break .slide-footer a { border-bottom-color: var(--c-line); }
+[data-theme="dark"] .reveal .controls { color: var(--c-text); }
+
+/* ===========================================================
+   2. タイポグラフィと基本レイアウト
+   =========================================================== */
+:root {
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Noto Sans CJK JP", Meiryo, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, "Cascadia Code", monospace;
+  --pad-x: 76px;
+  --footer-b: 80px; /* フッターの下端位置。フッターの下（スライド最下部の80px）は矢印の帯にする */
+  --pad-b: 140px;   /* 本文の下余白。矢印の帯（80px）＋フッター（約36px）＋すき間の分を空ける */
+}
+
+.reveal { font-family: var(--font-body); color: var(--c-text); font-size: 30px; font-weight: 400; }
+.reveal-viewport { background: var(--c-bg); }
+.reveal ::selection { background: var(--c-secondary); color: #fff; }
+
+.reveal .slides { text-align: left; }
+.reveal .slides section {
+  height: 720px;
+  box-sizing: border-box;
+  padding: 62px var(--pad-x) var(--pad-b);
+  display: flex !important;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: var(--font-body);
+  color: var(--c-primary);
+  text-transform: none;
+  letter-spacing: .01em;
+  line-height: 1.3;
+  margin: 0;
+  text-wrap: pretty;
+}
+.reveal h2 { font-size: 46px; font-weight: 700; }
+.reveal h3 { font-size: 32px; font-weight: 700; color: var(--c-secondary); }
+
+/* 見出し（スライド上部）＋下線 */
+.reveal .slide-title {
+  border-bottom: 3px solid var(--c-primary);
+  padding-bottom: 16px;
+  flex: none;
+}
+.reveal .slide-title .eyebrow {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  color: var(--c-muted);
+  margin-bottom: 10px;
+}
+
+.reveal .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 22px; }
+
+.reveal p { margin: 0; line-height: 1.7; }
+.reveal ul, .reveal ol { margin: 0; padding-left: 1.2em; display: block; }
+.reveal li { line-height: 1.65; margin-bottom: .55em; }
+.reveal li::marker { color: var(--c-secondary); }
+.reveal strong { color: var(--c-accent); font-weight: 700; }   /* アクセント色の強調。1スライド1箇所まで */
+.reveal b { color: var(--c-primary); font-weight: 700; }        /* それ以外の強調は色を変えず太字だけ */
+.reveal a { color: var(--c-secondary); text-decoration: underline; text-underline-offset: 3px; }
+.reveal a:hover { color: var(--c-accent); }
+.reveal .note { font-size: 20px; color: var(--c-muted); line-height: 1.6; }
+.reveal code { font-family: var(--font-code); font-size: .86em; background: rgba(127,127,127,.14); padding: .1em .35em; border-radius: 3px; }
+.reveal pre { width: 100%; box-shadow: none; margin: 0; font-size: 20px; }
+.reveal pre code { background: var(--c-code-bg); padding: 20px 24px; border-radius: 6px; max-height: 420px; }
+
+/* 部品 */
+.reveal .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; flex: 1 1 auto; min-height: 0; }
+.reveal .cols-3 { grid-template-columns: repeat(3, 1fr); }
+.reveal .card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-top: 4px solid var(--c-primary);
+  border-radius: 4px;
+  padding: 24px 26px;
+}
+.reveal .card h3 { font-size: 26px; margin-bottom: 10px; }
+.reveal .card p, .reveal .card li { font-size: 24px; }
+.reveal .lead { font-size: 34px; line-height: 1.6; }
+.reveal .kbd {
+  font-family: var(--font-code); font-size: 21px; font-weight: 600;
+  background: var(--c-surface); color: var(--c-text);
+  border: 1px solid var(--c-line); border-bottom-width: 3px;
+  border-radius: 5px; padding: 4px 11px; display: inline-block; min-width: 2.2em; text-align: center;
+}
+.reveal .keylist { display: grid; grid-template-columns: max-content 1fr; gap: 16px 22px; align-items: baseline; font-size: 25px; }
+.reveal .keylist .k { display: flex; gap: 6px; }
+.reveal .steps { counter-reset: step; display: flex; flex-direction: column; gap: 18px; }
+.reveal .steps > li { list-style: none; position: relative; padding-left: 52px; font-size: 26px; margin: 0; }
+.reveal .steps > li::before {
+  counter-increment: step; content: counter(step);
+  position: absolute; left: 0; top: -1px;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--c-primary); color: var(--c-on-primary);
+  font-size: 20px; font-weight: 700; display: grid; place-items: center;
+}
+.reveal .placeholder {
+  flex: 1 1 auto; min-height: 220px; border: 1px solid var(--c-line); border-radius: 4px;
+  background-color: var(--c-surface);
+  background-image: repeating-linear-gradient(135deg, transparent 0 11px, var(--c-line) 11px 12px);
+  display: grid; place-items: center;
+}
+.reveal .placeholder span { font-family: var(--font-code); font-size: 19px; color: var(--c-muted); background: var(--c-surface); padding: 6px 12px; }
+
+/* 表紙 */
+.reveal section.cover { justify-content: center; gap: 0; background: var(--c-surface); border-left: 18px solid var(--c-primary); padding-left: calc(var(--pad-x) - 18px); }
+.reveal section.cover h1 { font-size: 62px; font-weight: 700; color: var(--c-primary); line-height: 1.25; }
+.reveal section.cover .subtitle { font-size: 28px; color: var(--c-secondary); margin-top: 20px; }
+.reveal section.cover .rule { width: 84px; height: 5px; background: var(--c-accent); margin-bottom: 34px; }
+.reveal section.cover .meta { margin-top: 52px; font-size: 23px; color: var(--c-muted); display: flex; gap: 28px; }
+
+/* セクション区切り */
+.reveal section.section-break { justify-content: center; background: var(--c-primary); color: var(--c-on-primary); }
+.reveal section.section-break h2 { color: var(--c-on-primary); font-size: 50px; }
+.reveal section.section-break .num { font-family: var(--font-code); font-size: 22px; letter-spacing: .2em; color: var(--c-accent); font-weight: 700; }
+.reveal section.section-break .rule { width: 84px; height: 4px; background: var(--c-accent); margin-top: 24px; }
+
+/* 目次 */.reveal .toc { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 40px; align-content: start; }
+.reveal .toc li { display: flex; gap: 18px; align-items: baseline; border-bottom: 1px solid var(--c-line); padding-bottom: 14px; font-size: 27px; margin: 0; }
+.reveal .toc .n { font-family: var(--font-code); font-size: 20px; font-weight: 700; color: var(--c-accent); }
+.reveal .toc a { color: inherit; text-decoration: none; }
+.reveal .toc a:hover { color: var(--c-accent); }
+
+/* ===========================================================
+   3. レイアウトパターン
+   section にクラスを付けて使う。マークアップ例はスライド本体を参照。
+   =========================================================== */
+
+/* — ステートメント（一言だけ） — */
+.reveal section.statement { justify-content: center; }
+.reveal section.statement p { font-size: 54px; font-weight: 700; color: var(--c-primary); line-height: 1.45; }
+.reveal section.statement .sub { font-size: 26px; font-weight: 400; color: var(--c-muted); margin-top: 26px; }
+
+/* — 引用 — */
+.reveal section.quote { justify-content: center; }
+.reveal section.quote blockquote {
+  margin: 0; padding: 0 0 0 36px; border-left: 6px solid var(--c-accent);
+  font-size: 40px; line-height: 1.6; font-weight: 600; color: var(--c-primary); background: none; box-shadow: none; width: 100%;
+}
+.reveal section.quote cite { display: block; margin-top: 28px; font-size: 23px; font-style: normal; color: var(--c-muted); }
+
+/* — 数字の強調 — */
+.reveal .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; align-items: start; }
+.reveal .stats .v { font-size: 74px; font-weight: 700; color: var(--c-primary); line-height: 1.05; letter-spacing: -.02em; }
+.reveal .stats .v em { font-style: normal; font-size: 34px; margin-left: 4px; }
+.reveal .stats .l { font-size: 23px; color: var(--c-muted); margin-top: 12px; border-top: 2px solid var(--c-line); padding-top: 12px; }
+
+/* — 写真：全面 — */
+.reveal section.photo-full { padding: 0; justify-content: flex-end; gap: 0; overflow: hidden; }
+.reveal section.photo-full .photo { position: absolute; inset: 0; }
+.reveal section.photo-full .caption {
+  position: relative; padding: 0 var(--pad-x) var(--pad-b);
+  background: linear-gradient(to top, rgba(32,47,85,.92) 40%, rgba(32,47,85,0));
+  padding-top: 140px;
+}
+.reveal section.photo-full .caption h2 { color: #fff; font-size: 46px; }
+.reveal section.photo-full .caption p { color: rgba(255,255,255,.85); font-size: 24px; margin-top: 12px; }
+.reveal section.photo-full .slide-footer { color: rgba(255,255,255,.8); border-top-color: rgba(255,255,255,.3); }
+.reveal section.photo-full .slide-footer a { border-bottom-color: rgba(255,255,255,.4); }
+
+/* — 写真：半面＋本文 — */
+.reveal section.photo-split { flex-direction: row; padding: 0; gap: 0; align-items: stretch; }
+.reveal section.photo-split .photo { width: 46%; flex: none; }
+.reveal section.photo-split .text { flex: 1 1 auto; padding: 62px var(--pad-x) var(--pad-b); display: flex; flex-direction: column; justify-content: center; gap: 20px; min-width: 0; }
+.reveal section.photo-split .text h2 { font-size: 40px; }
+.reveal section.photo-split .text li { font-size: 26px; }
+.reveal section.photo-split.right { flex-direction: row-reverse; }
+
+/* — 対比（Before / After） — */
+.reveal .compare { display: grid; grid-template-columns: 1fr auto 1fr; gap: 28px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+.reveal .compare .panel { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 4px; padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
+.reveal .compare .panel.is-after { border-color: var(--c-primary); border-width: 2px; }
+.reveal .compare .tag { font-size: 19px; font-weight: 700; letter-spacing: .1em; color: var(--c-muted); }
+.reveal .compare .panel.is-after .tag { color: var(--c-primary); }
+.reveal .compare .panel p, .reveal .compare .panel li { font-size: 24px; }
+.reveal .compare .arrow { align-self: center; font-size: 34px; color: var(--c-accent); }
+
+/* — 表（hljs の行番号テーブルには当てない） — */
+.reveal table:not(.hljs-ln) { width: 100%; border-collapse: collapse; font-size: 24px; }
+.reveal table:not(.hljs-ln) th, .reveal table:not(.hljs-ln) td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--c-line); }
+.reveal table:not(.hljs-ln) thead th { background: var(--c-primary); color: var(--c-on-primary); font-weight: 700; font-size: 22px; border-bottom: none; }
+.reveal table:not(.hljs-ln) tbody tr:nth-child(even) { background: var(--c-surface); }
+.reveal pre code table, .reveal pre code tr, .reveal pre code td, .reveal pre code th { background: none !important; border: none !important; padding: 0; }
+
+/* — タイトルのみ（問いかけ・区切り） — */
+.reveal section.title-only { justify-content: center; }
+.reveal section.title-only h2 { font-size: 52px; }
+.reveal section.title-only .rule { width: 84px; height: 4px; background: var(--c-accent); margin-top: 26px; }
+
+/* 写真プレースホルダー（実写真に差し替える） */
+.reveal .photo {
+  background-color: #cfd3da;
+  background-image: repeating-linear-gradient(135deg, rgba(32,47,85,.07) 0 14px, rgba(32,47,85,.13) 14px 28px);
+  background-size: cover; background-position: center;
+  display: grid; place-items: center;
+}
+.reveal .photo span { font-family: var(--font-code); font-size: 18px; color: #475066; background: rgba(255,255,255,.85); padding: 6px 12px; }
+
+/* ===========================================================
+   4. フッター（コピーライト＋ライセンス＋ページ番号）
+   中身は DECK_CONFIG から自動生成される
+   =========================================================== */
+.reveal .slide-footer {
+  position: absolute;
+  left: var(--pad-x); right: var(--pad-x); bottom: var(--footer-b);
+  display: flex; align-items: center; gap: 16px;
+  font-size: 17px; line-height: 1.4; color: var(--c-muted);
+  border-top: 1px solid var(--c-line); padding-top: 12px;
+}
+.reveal .slide-footer .sep { color: var(--c-line); }
+.reveal .slide-footer .page { margin-left: auto; font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+.reveal .slide-footer a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--c-line); }
+.reveal section.cover .slide-footer { left: calc(var(--pad-x) - 18px); }
+.reveal section.section-break .slide-footer {
+  color: var(--c-on-primary); opacity: .72; border-top-color: rgba(255,255,255,.28);
+}
+.reveal section.section-break .slide-footer a { border-bottom-color: rgba(255,255,255,.4); }
+
+/* reveal.js の矢印（右下）。本文にもフッターにも重ならないよう、フッターの下の帯（--footer-b で空けた分）に置く。
+   位置と大きさはスライドの拡大率と余白で変わるため、末尾のスクリプト（placeControls）で計算する。
+   PDF では矢印が出ないので、フッターを通常の位置（下端から30px）に戻す */
+html.reveal-print .reveal .slide-footer { bottom: 30px; }
+
+/* 配色スイッチャー（発表・印刷時は非表示） */
+.theme-switch {
+  position: fixed; right: 14px; top: 12px; z-index: 40; /* 下端はフッターのページ番号と重なるため上に置く */
+  display: flex; gap: 6px; align-items: center;
+  background: rgba(255,255,255,.92); border: 1px solid #d7dbe6; border-radius: 999px;
+  padding: 6px 10px; font: 500 12px/1 var(--font-body); color: #5b6478;
+  box-shadow: 0 2px 10px rgba(20,30,60,.12);
+}
+.theme-switch button { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #c8ccd4; cursor: pointer; padding: 0; }
+.theme-switch button[aria-pressed="true"] { outline: 2px solid #202f55; outline-offset: 1px; }
+.theme-switch .label { letter-spacing: .04em; }
+.reveal.overview ~ .theme-switch { display: none; }
+@media print { .theme-switch { display: none !important; } }
+
+/* ===========================================================
+   5. 縦構成とPDF書き出し
+   =========================================================== */
+/* 章のまとまり（子に section を持つ section）には本文用の余白・gapを当てない */
+.reveal .slides section:has(> section) { padding: 0; gap: 0; }
+
+/* ?print-pdf：reveal.js 6 は印刷時に section の display / padding / height を !important で上書きするため、
+   本文レイアウトを同じ強さで書き戻す */
+html.reveal-print .reveal .slides section:not(:has(> section)) {
+  display: flex !important;
+  height: 720px !important;
+  padding: 62px var(--pad-x) var(--pad-b) !important;
+  top: 0 !important;
+}
+html.reveal-print .reveal .slides section.cover { padding-left: calc(var(--pad-x) - 18px) !important; }
+html.reveal-print .reveal .slides section.photo-full,
+html.reveal-print .reveal .slides section.photo-split { padding: 0 !important; }
+</style>
+</head>
+<body>
+
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ============ 表紙 ============ -->
+    <section class="cover" data-page="none">
+      <div class="rule"></div>
+      <h1>見えない通信を<br>見てみよう</h1>
+      <p class="subtitle">止める？通す？ わが社の通信ルールをつくる</p>
+      <div class="meta">
+        <span>crossroads inc.</span>
+        <span>90分の研修</span>
+      </div>
+      <aside class="notes">開始前に島型の席をつくり、班のタブレットと付箋・ペンを置いておく。研修用Wi-Fiのパスワードは参加者に配らない。</aside>
+    </section>
+
+    <!-- ============ 操作説明 ============ -->
+    <section>
+      <div class="slide-title">
+        <span class="eyebrow">HOW TO VIEW</span>
+        <h2>このスライドの進め方</h2>
+      </div>
+      <div class="body">
+        <ul>
+          <li>このスライドは<b>上下左右</b>に動かすことができます</li>
+          <li><span class="kbd">Space</span> を押せば次のスライドに進みます</li>
+          <li><span class="kbd">→</span> で、次の章（見出し）へ進みます</li>
+          <li><span class="kbd">↓</span> で、その章（見出し）の中身を読み進めます</li>
+          <li><span class="kbd">←</span> <span class="kbd">↑</span> で戻り、<span class="kbd">Esc</span> で全体の一覧が見られます</li>
+        </ul>
+      </div>
+      <aside class="notes">研修本番では表紙から「今日のねらい」へ飛ばしてよい。配布用に残している1枚。</aside>
+    </section>
+
+    <!-- ============ 目次 ============ -->
+    <section>
+      <div class="slide-title"><h2>目次</h2></div>
+      <div class="body">
+        <ol class="toc">
+          <li><span class="n">01</span><a href="#/sec-01">はじめに</a></li>
+          <li><span class="n">02</span><a href="#/sec-02">通信を見てみる</a></li>
+          <li><span class="n">03</span><a href="#/sec-03">通信ルールをつくる</a></li>
+          <li><span class="n">04</span><a href="#/sec-04">ふりかえり</a></li>
+        </ol>
+        <p class="note">項目をクリックすると、その章に移動します。</p>
+      </div>
+    </section>
+
+    <!-- ============ 01 はじめに（導入 15分） ============ -->
+    <section>
+      <section class="section-break" data-page="none" id="sec-01">
+        <span class="num">SECTION 01</span>
+        <h2>はじめに</h2>
+        <div class="rule"></div>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">TODAY</span>
+          <h2>今日のねらい</h2>
+        </div>
+        <div class="body">
+          <p class="lead">ふだん見えない通信を見て、<br>止めるか通すかを<strong>自分たちで決めて</strong>みます。</p>
+          <table>
+            <thead><tr><th>時間</th><th>やること</th></tr></thead>
+            <tbody>
+              <tr><td>15分</td><td>はじめに</td></tr>
+              <tr><td>15分</td><td>通信を見てみる</td></tr>
+              <tr><td>40分</td><td>通信ルールをつくる</td></tr>
+              <tr><td>20分</td><td>ふりかえり</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="notes">説明は3分以内。「今日は講義ではなく、手を動かして決める時間です」と伝える。</aside>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">GROUND RULES</span>
+          <h2>今日の約束</h2>
+        </div>
+        <div class="body">
+          <ul>
+            <li>正解はありません。詳しくなくても大丈夫です</li>
+            <li>「わからない」「なんで？」は大歓迎です</li>
+            <li>画面に映るのは<b>研修用の端末だけ</b>です。みなさんのスマホやPCの通信は映りません</li>
+          </ul>
+        </div>
+        <aside class="notes">3つ目は必ず言う。私物の通信が映るのではという不安を先に消しておく。</aside>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">TEAMS</span>
+          <h2>班の席</h2>
+        </div>
+        <div class="body">
+          <div class="cols cols-3">
+            <div class="card"><h3>1班</h3><p>（4名）</p></div>
+            <div class="card"><h3>2班</h3><p>（3名）</p></div>
+            <div class="card"><h3>3班</h3><p>（3名）</p></div>
+          </div>
+          <p class="note">名前は当日の座席表に合わせて書き換えてください。部署が混ざるように分けます。</p>
+        </div>
+        <aside class="notes">詳しい人（情報システム部門など）は各班に1人ずつ。事前に「最後に意見を言う役」をお願いしておく。</aside>
+      </section>
+
+      <section class="title-only">
+        <h2>最近、ネットで<br>「なんで知ってるの？」と<br>思った広告はありますか？</h2>
+        <div class="rule"></div>
+        <p class="note" style="margin-top:28px">1分で付箋に書く → 班で1人1分ずつ話す（思いつかなければ「広告で気になっていること」でもOK）</p>
+        <aside class="notes">7分。終わったら全体で1〜2人に聞き、「あの広告、どうやって届いているのか見てみましょう」で次の章へ。</aside>
+      </section>
+    </section>
+
+    <!-- ============ 02 通信を見てみる（知る 15分） ============ -->
+    <section>
+      <section class="section-break" data-page="none" id="sec-02">
+        <span class="num">SECTION 02</span>
+        <h2>通信を見てみる</h2>
+        <div class="rule"></div>
+      </section>
+
+      <section class="title-only">
+        <h2>ニュースサイトを1ページ開くと、<br>何か所と通信すると思いますか？</h2>
+        <div class="rule"></div>
+        <p class="note" style="margin-top:28px">班で数字を1つ決めてください（1分）</p>
+        <aside class="notes">予想を聞いてから、投影用PCでPi-hole管理画面のQuery Logを映し、タブレットでニュースサイトを開く。</aside>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">TRY</span>
+          <h2>班のタブレットで見てみよう</h2>
+        </div>
+        <div class="body">
+          <ol class="steps">
+            <li>ニュース・天気・通販など、好きなサイトを1つ開きます</li>
+            <li>スクリーンに、自分の班の通信が流れるのを見ます</li>
+            <li>ブロックをON/OFFして、同じページの見え方を比べます</li>
+          </ol>
+          <p class="note">7分。広告の欄や、表示の速さに注目してみてください。</p>
+        </div>
+        <aside class="notes">ブロックの切り替えはファシリテーターが行う（管理画面の「Blocking」）。</aside>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">HOW IT WORKS</span>
+          <h2>DNSは「ネットの電話帳」</h2>
+        </div>
+        <div class="body">
+          <div class="compare">
+            <div class="panel">
+              <span class="tag">ふだん</span>
+              <p>「ads.〇〇の番号は？」<br>→ 電話帳が番号を教える<br>→ 広告が届く</p>
+            </div>
+            <div class="arrow">→</div>
+            <div class="panel is-after">
+              <span class="tag">PI-HOLE</span>
+              <p>「ads.〇〇の番号は？」<br>→ 「その番号はありません」<br>→ つながらない</p>
+            </div>
+          </div>
+          <p class="note">Pi-holeは、電話帳から特定の番号を消すしくみです。</p>
+        </div>
+        <aside class="notes">説明は3分まで。これ以上の技術説明は、質問が出たときだけ。</aside>
+      </section>
+    </section>
+
+    <!-- ============ 03 通信ルールをつくる（創る 40分） ============ -->
+    <section>
+      <section class="section-break" data-page="none" id="sec-03">
+        <span class="num">SECTION 03</span>
+        <h2>通信ルールをつくる</h2>
+        <div class="rule"></div>
+      </section>
+
+      <section class="statement">
+        <p>架空のオフィスの通信ログを見て、<br>止めるもの・通すものを決め、<br>チームの「通信ルール」をつくる</p>
+        <p class="sub">— ログはすべて架空です。詳しさより「誰が困るか」で決めてOK</p>
+        <aside class="notes">ログカードを1枚、実際に仕分けてみせる（デモ）。</aside>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">STEP 1 ・ 12分</span>
+          <h2>ログカードを仕分ける</h2>
+        </div>
+        <div class="body">
+          <ol class="steps">
+            <li><b>何を</b>：ログカード20枚を「止める・通す・保留」に分けます</li>
+            <li><b>どうやって</b>：班で話し合い、シートの3つの枠にカードを置きます</li>
+            <li><b>何分で</b>：12分です。決めきれないものは保留で構いません</li>
+            <li><b>できたら</b>：保留のカードを、もう一度話し合います</li>
+          </ol>
+        </div>
+        <aside class="notes">巡回する。止まっている班には観点カードを渡す。全部できなくてよい：迷うカードを3枚選んで話し合えば十分。</aside>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">HINT</span>
+          <h2>迷ったら、この3つを考える</h2>
+        </div>
+        <div class="body">
+          <div class="cols cols-3">
+            <div class="card"><h3>誰が困る？</h3><p>これを止めたら、困るのは誰でしょう</p></div>
+            <div class="card"><h3>どこへ行く？</h3><p>これを通したら、情報はどこへ行くでしょう</p></div>
+            <div class="card"><h3>何で見分ける？</h3><p>初めて見る名前のとき、何を手がかりにしますか</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">STEP 2 ・ 5分</span>
+          <h2>ほかの班をのぞきに行く</h2>
+        </div>
+        <div class="body">
+          <ol class="steps">
+            <li>各班1人が説明役で残ります</li>
+            <li>ほかの人は、ほかの班のシートを見に行きます（3分）</li>
+            <li>自分の班に戻って、見てきたことを話します（2分）</li>
+          </ol>
+        </div>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">STEP 3 ・ 10分</span>
+          <h2>「わが社の通信ルール」3か条をつくる</h2>
+        </div>
+        <div class="body">
+          <p class="lead">「〇〇な通信は、止める（通す）。<br>なぜなら〜」</p>
+          <ul>
+            <li>仕分けで話したことを、ルールシートにまとめます</li>
+            <li>1か条でも構いません。早くできたら「例外ルール」を1つ足します</li>
+          </ul>
+          <p class="note">例外ルールの例：「研修動画のときだけ、動画サイトを通す」</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">STEP 4 ・ 7分</span>
+          <h2>事件発生！ ルールで対応できる？</h2>
+        </div>
+        <div class="body">
+          <p class="lead">これから3つの事件を読み上げます。<br>自分たちのルールで対応できるか確かめ、<br>必要ならルールを直してください。</p>
+        </div>
+        <aside class="notes">時間が押していたら、事件Cだけにする。</aside>
+      </section>
+
+      <section class="quote">
+        <blockquote>営業部長から電話。<br>「取引先のサイトの文字が崩れて読めない」</blockquote>
+        <cite>事件 A</cite>
+        <aside class="notes">フォント配信（cdn.fontbox.example）を止めた班が引っかかる。</aside>
+      </section>
+
+      <section class="quote">
+        <blockquote>マーケティング部から。<br>「先週から自社サイトのアクセス数が0になった」</blockquote>
+        <cite>事件 B</cite>
+        <aside class="notes">自社のアクセス解析（analytics.our-site-stats.example）を止めた班が引っかかる。追跡を止めたい気持ちと、自分たちが追跡する側でもあることのジレンマ。</aside>
+      </section>
+
+      <section class="quote">
+        <blockquote>新人から報告。<br>「『当選しました』メールのリンクを開いてしまった」</blockquote>
+        <cite>事件 C</cite>
+        <aside class="notes">怪しい通信（18〜20）の扱いがルールにあるか。終わったらルールシートを壁に貼る（3分）。</aside>
+      </section>
+    </section>
+
+    <!-- ============ 04 ふりかえり（20分） ============ -->
+    <section>
+      <section class="section-break" data-page="none" id="sec-04">
+        <span class="num">SECTION 04</span>
+        <h2>ふりかえり</h2>
+        <div class="rule"></div>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">GALLERY WALK ・ 6分</span>
+          <h2>ほかの班のルールを見て回る</h2>
+        </div>
+        <div class="body">
+          <ul>
+            <li>壁に貼ったルールシートを、自由に見て回ります</li>
+            <li>「おっ」と思ったところに付箋を貼ります</li>
+            <li>良い・悪いをつける時間ではありません。<b>違い</b>を楽しんでください</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="title-only">
+        <h2>やる前とやった後で、<br>ネットの見え方が<br>変わったことは何ですか？</h2>
+        <div class="rule"></div>
+        <p class="note" style="margin-top:28px">1分で書く → ほかの班の人とペアになり、1人2分ずつ話す</p>
+        <aside class="notes">10人で5ペア。終わったら全体で2〜3人に聞く（5分）。</aside>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">TAKE AWAY</span>
+          <h2>今日の判断は、毎日どこかで行われています</h2>
+        </div>
+        <div class="body">
+          <ul>
+            <li>職場のネットワークでも、情報システム部門が毎日この判断をしています</li>
+            <li>止めすぎても、通しすぎても困る。だから<b>ルールと理由</b>が大事です</li>
+            <li>今日のしくみは、家庭でも試せます</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <div class="slide-title">
+          <span class="eyebrow">SURVEY</span>
+          <h2>アンケートと、家で試したい人へ</h2>
+        </div>
+        <div class="body">
+          <div class="cols">
+            <div>
+              <p class="lead">お手元のアンケートに<br>ご記入ください。</p>
+              <p class="note" style="margin-top:24px">右のQRコードから、Raspberry PiとPi-holeのセットアップ手順が読めます。</p>
+            </div>
+            <div class="card" style="display:flex; justify-content:center;">
+              <div style="width:260px; background:white; padding:10px;"><svg style="display:block;width:100%;height:auto" role="img" aria-label="セットアップ手順へのQRコード" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 43" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h43v43H0z"/><path stroke="#000000" d="M1 1.5h7m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h1m2 0h2m3 0h7M1 2.5h1m5 0h1m2 0h1m2 0h1m2 0h4m5 0h3m1 0h1m3 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h2m1 0h2m1 0h1m4 0h1m1 0h2m1 0h1m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m2 0h1m3 0h1m2 0h1m1 0h2m3 0h1m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h3m6 0h2m2 0h1m4 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m2 0h3m1 0h1m5 0h2m1 0h2m3 0h2m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 8.5h3m1 0h1m1 0h2m2 0h1m5 0h1m1 0h1M1 9.5h1m1 0h1m3 0h2m2 0h1m2 0h3m2 0h3m3 0h1m1 0h3m3 0h1m2 0h1m2 0h1m1 0h1M1 10.5h1m2 0h3m1 0h7m1 0h6m2 0h1m3 0h2m2 0h2m1 0h2m2 0h3M2 11.5h1m4 0h1m2 0h1m3 0h1m1 0h1m2 0h2m2 0h2m2 0h2m2 0h2m3 0h4m1 0h1M2 12.5h1m2 0h1m4 0h4m1 0h3m1 0h2m2 0h1m1 0h1m3 0h1m2 0h2m1 0h4m1 0h1M2 13.5h1m2 0h1m1 0h1m2 0h3m1 0h1m2 0h1m5 0h1m1 0h1m2 0h1m4 0h1m1 0h1m5 0h1M2 14.5h1m2 0h1m2 0h1m2 0h2m1 0h2m1 0h1m1 0h1m5 0h1m7 0h1m1 0h2m2 0h3M1 15.5h1m5 0h1m2 0h2m1 0h3m2 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h4m1 0h2m1 0h1M2 16.5h5m6 0h1m1 0h1m1 0h1m1 0h1m4 0h2m1 0h1m3 0h7m2 0h2M2 17.5h1m1 0h2m1 0h1m1 0h2m2 0h2m1 0h2m1 0h3m3 0h1m2 0h1m4 0h3m2 0h1M1 18.5h1m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h1m3 0h3m1 0h1m2 0h4m1 0h5m3 0h2M1 19.5h4m1 0h2m1 0h1m2 0h3m2 0h4m3 0h5m3 0h1m2 0h7M1 20.5h1m2 0h1m1 0h1m2 0h1m3 0h1m1 0h3m1 0h4m4 0h4m1 0h2m1 0h1M1 21.5h3m3 0h1m3 0h3m1 0h2m1 0h2m2 0h1m1 0h4m2 0h1m2 0h1m1 0h2m1 0h1m1 0h2M4 22.5h3m2 0h1m1 0h2m2 0h1m3 0h4m1 0h7m1 0h2m1 0h1m2 0h1m2 0h1M3 23.5h1m1 0h1m1 0h4m1 0h1m1 0h3m1 0h3m2 0h3m2 0h1m1 0h3m3 0h4m1 0h1M1 24.5h1m1 0h2m5 0h1m1 0h1m3 0h2m1 0h3m1 0h3m3 0h1m1 0h2m1 0h2m2 0h1m1 0h2M3 25.5h3m1 0h1m1 0h1m3 0h1m1 0h1m3 0h1m1 0h1m2 0h2m6 0h2m1 0h2m4 0h1M1 26.5h5m4 0h1m2 0h2m1 0h2m1 0h7m2 0h5m2 0h2m1 0h1m2 0h1M1 27.5h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h2m2 0h2m1 0h1m1 0h1m1 0h5m1 0h1m3 0h1m1 0h2m1 0h1M1 28.5h1m1 0h2m4 0h1m4 0h1m2 0h1m1 0h1m3 0h3m1 0h1m4 0h3m3 0h1m1 0h2M1 29.5h3m1 0h4m1 0h1m3 0h4m2 0h2m7 0h1m3 0h1m1 0h2m3 0h2M4 30.5h1m4 0h2m2 0h1m1 0h1m2 0h1m2 0h3m5 0h2m4 0h2m1 0h2m1 0h1M1 31.5h5m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m2 0h4m1 0h1m2 0h6m2 0h1m3 0h1M3 32.5h1m4 0h3m1 0h3m1 0h1m2 0h3m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m1 0h2M1 33.5h3m3 0h2m1 0h2m4 0h2m3 0h1m2 0h1m4 0h1m2 0h7m1 0h1M9 34.5h1m1 0h3m2 0h1m1 0h4m2 0h5m4 0h1m3 0h5M1 35.5h7m1 0h2m2 0h1m3 0h1m2 0h5m3 0h4m1 0h1m1 0h1m1 0h1m2 0h2M1 36.5h1m5 0h1m4 0h1m4 0h2m4 0h1m1 0h2m1 0h2m1 0h1m1 0h1m3 0h2m2 0h1M1 37.5h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m2 0h6m2 0h10m1 0h2M1 38.5h1m1 0h3m1 0h1m7 0h2m3 0h2m1 0h3m2 0h1m2 0h1m1 0h1m2 0h3m1 0h1M1 39.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h4m3 0h2m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m1 0h1M1 40.5h1m5 0h1m3 0h2m4 0h2m1 0h2m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1M1 41.5h7m1 0h2m2 0h1m2 0h1m3 0h2m2 0h2m2 0h2m3 0h1m1 0h1m1 0h1m3 0h1"/></svg>
+</div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes">3分。アンケートを回収して終了。</aside>
+      </section>
+    </section>
+
+    <!-- ============ ライセンス説明 ============ -->
+    <section>
+      <div class="slide-title">
+        <span class="eyebrow">LICENSE</span>
+        <h2>この資料の利用条件</h2>
+      </div>
+      <div class="body">
+        <div class="cols">
+          <div>
+            <h3 data-license-name>ライセンス名</h3>
+            <p style="margin-top:14px" data-license-summary>ライセンスの要約</p>
+            <p class="note" style="margin-top:18px" data-license-url></p>
+          </div>
+          <div class="card">
+            <h3>クレジット表記の例</h3>
+            <p data-credit-line style="font-family:var(--font-code); font-size:20px; line-height:1.7"></p>
+          </div>
+        </div>
+        <p class="note" data-license-note></p>
+      </div>
+    </section>
+
+    <!-- ============ 印刷方法の説明 ============ -->
+    <section>
+      <div class="slide-title">
+        <span class="eyebrow">PRINT / PDF</span>
+        <h2>印刷・PDF化の手順</h2>
+      </div>
+      <div class="body">
+        <ol class="steps">
+          <li><a href="?print-pdf" target="_blank">PDF出力用の表示を開く</a>と、印刷ダイアログが自動で開きます。</li>
+          <li>送信先を「PDFに保存」、用紙を<b>横向き</b>、余白を「なし」、背景グラフィックを「オン」にします。</li>
+          <li>保存すると、1スライド＝1ページのPDFになります。</li>
+        </ol>
+        <p class="note">ダイアログが開かない場合は <span class="kbd">Ctrl</span>／<span class="kbd">⌘</span>＋<span class="kbd">P</span> で印刷を開いてください。Google Chrome または Microsoft Edge を推奨します。配布用に文字を小さくしたい場合は、印刷設定の「1枚あたりのページ数」で2〜4面付けにしてください。</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.2/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.2/dist/plugin/notes.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@6.0.2/dist/plugin/highlight.js"></script>
+<script>
+/* ===========================================================
+   5. 資料ごとの設定 — ここだけ書き換えれば使い回せる
+   =========================================================== */
+const DECK_CONFIG = {
+  theme: 'navy',                       // 'navy' | 'forest' | 'bordeaux' | 'teal-orange' | 'dark' | 'mono'
+  copyright: '© crossroads inc.',    // 年は入れない（改訂のたびに直す必要が出るため）
+  author: 'crossroads inc.',        // クレジット表記に使う名前
+  title: '見えない通信を見てみよう',            // クレジット表記に使う資料名
+
+  // ライセンスを付けない場合は license: null （フッターは copyright のみになる）
+  license: {
+    name: 'CC BY-SA 4.0',
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ja',
+    summary: 'クレジットを表示し、同じライセンスで公開する限り、改変・再配布・商用利用ができます。',
+    note: '※ 引用した図表・写真など第三者が権利を持つ素材には、このライセンスは適用されません。'
+  },
+
+  showThemeSwitcher: false             // 配色を決めたら false に
+};
+
+/* ---- ライセンス未設定時の文言 ---- */
+const NO_LICENSE = {
+  name: '無断転載・二次利用を禁じます',
+  summary: '本資料の著作権は著作者に帰属します。引用の範囲を超える複製・改変・再配布をご希望の場合は、事前にご連絡ください。',
+  note: ''
+};
+
+(function () {
+  const L = DECK_CONFIG.license;
+
+  /* フッターを全スライドへ挿入
+     章のまとまり（子に section を持つ section）には入れず、表示される1枚ずつに入れる */
+  const sections = document.querySelectorAll('.reveal .slides section:not(:has(> section))');
+  let page = 0;
+  sections.forEach((sec) => {
+    const counted = sec.dataset.page !== 'none';
+    if (counted) page++;
+    const f = document.createElement('footer');
+    f.className = 'slide-footer';
+    const parts = ['<span class="copy">' + DECK_CONFIG.copyright + '</span>'];
+    if (L) {
+      parts.push('<span class="sep">|</span>');
+      parts.push('<span class="lic">' + (L.url
+        ? '<a href="' + L.url + '" target="_blank" rel="noopener">' + L.name + '</a>'
+        : L.name) + '</span>');
+    }
+    parts.push('<span class="page">' + (counted ? page : '') + '</span>');
+    f.innerHTML = parts.join(' ');
+    sec.appendChild(f);
+  });
+
+  /* ライセンス説明スライドの本文 */
+  const info = L || NO_LICENSE;
+  const set = (sel, html) => { const el = document.querySelector(sel); if (el) el.innerHTML = html; };
+  set('[data-license-name]', info.name);
+  set('[data-license-summary]', info.summary);
+  set('[data-license-url]', L && L.url ? '<a href="' + L.url + '" target="_blank" rel="noopener">' + L.url + '</a>' : '');
+  set('[data-license-note]', info.note || '');
+  set('[data-credit-line]', L
+    ? '「' + DECK_CONFIG.title + '」' + DECK_CONFIG.author + '<br>' + DECK_CONFIG.copyright + '<br>' + info.name
+    : '「' + DECK_CONFIG.title + '」' + DECK_CONFIG.author + '<br>' + DECK_CONFIG.copyright);
+
+  /* 配色の適用とスイッチャー */
+  const THEMES = [
+    ['navy', 'radial-gradient(circle at 50% 50%, #202f55 0 45%, #f5f1e9 46% 100%)', 'ベージュ×ネイビー（既定）'],
+    ['forest', 'radial-gradient(circle at 50% 50%, #1f4d3a 0 45%, #f3f0e6 46% 100%)', '生成り×深緑'],
+    ['bordeaux', 'radial-gradient(circle at 50% 50%, #6e2236 0 45%, #f7f1ea 46% 100%)', 'クリーム×ボルドー'],
+    ['teal-orange', 'radial-gradient(circle at 50% 50%, #0f5f66 0 45%, #fafaf8 46% 100%)', '白×ティール×オレンジ'],
+    ['dark', 'radial-gradient(circle at 50% 50%, #8fc1e3 0 45%, #1c2230 46% 100%)', 'ダーク'],
+    ['mono', 'radial-gradient(circle at 50% 50%, #2e2e2e 0 45%, #f4f4f2 46% 100%)', 'モノクロ']
+  ];
+  const apply = name => {
+    document.documentElement.setAttribute('data-theme', name);
+    document.querySelectorAll('.theme-switch button').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.theme === name)));
+  };
+  apply(DECK_CONFIG.theme);
+
+  if (DECK_CONFIG.showThemeSwitcher && !location.search.includes('print-pdf')) {
+    const box = document.createElement('div');
+    box.className = 'theme-switch';
+    box.innerHTML = '<span class="label">配色</span>';
+    THEMES.forEach(([name, color, label]) => {
+      const b = document.createElement('button');
+      b.dataset.theme = name;
+      b.style.background = color;
+      b.title = label + '（' + name + '）';
+      b.onclick = () => apply(name);
+      box.appendChild(b);
+    });
+    document.body.appendChild(box);
+  }
+
+  Reveal.initialize({
+    width: 1280,
+    height: 720,
+    margin: 0,
+    center: false,
+    hash: true,
+    slideNumber: false,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    controlsLayout: 'bottom-right', // 矢印は右下に統一。フッターとの重なりは下の placeControls で避ける
+    plugins: [RevealNotes, RevealHighlight]
+  });
+
+  /* 矢印を、フッターの下の帯（--footer-b で空けた分）に置く。右端はページ番号に揃える。
+     拡大率や上下左右の余白は画面の縦横比で変わるため、スライドとフッターの実際の位置から毎回計算し、
+     矢印もスライドと同じ比率で拡大縮小する（CONTROLS_SCALE はスライド上での大きさ。帯の高さに収まる値にする） */
+  const CONTROLS_SCALE = 0.55;
+  const placeControls = () => {
+    const ctrl = document.querySelector('.reveal .controls');
+    const slide = Reveal.getCurrentSlide();
+    const footer = slide && slide.querySelector('.slide-footer');
+    if (!ctrl || !footer) return;
+    const scale = Reveal.getScale();
+    const box = Reveal.getRevealElement().getBoundingClientRect();
+    const sl = slide.getBoundingClientRect();
+    const f = footer.getBoundingClientRect();
+    // 区切り面・全面写真のように地が濃いスライドでは、矢印を明るい色にする
+    ctrl.style.color = slide.matches('.section-break, .photo-full') ? 'var(--c-on-primary)' : '';
+    ctrl.style.transformOrigin = '100% 100%';
+    ctrl.style.transform = 'scale(' + (CONTROLS_SCALE * scale) + ')';
+    ctrl.style.bottom = (box.bottom - sl.bottom) + 'px';
+    ctrl.style.right = (box.right - f.right) + 'px';
+    // ボタンは .controls の枠からはみ出して描かれるので、実際の範囲を測って
+    // フッターの下端とスライドの下端の間（帯の中央）に収める
+    const rects = [...ctrl.querySelectorAll('button')]
+      .filter(b => getComputedStyle(b).display !== 'none')
+      .map(b => b.getBoundingClientRect());
+    if (!rects.length) return;
+    const top = Math.min(...rects.map(r => r.top));
+    const bottom = Math.max(...rects.map(r => r.bottom));
+    const shiftY = (f.bottom + sl.bottom) / 2 - (top + bottom) / 2;
+    const overRight = Math.max(...rects.map(r => r.right)) - f.right;
+    ctrl.style.bottom = (box.bottom - sl.bottom - shiftY) + 'px';
+    ctrl.style.right = (box.right - f.right + overRight) + 'px';
+  };
+  ['ready', 'resize', 'slidechanged'].forEach(ev => Reveal.on(ev, placeControls));
+  // reveal.js の resize は拡大率が変わったときしか発生しないため、ウィンドウの変化も拾う
+  window.addEventListener('resize', () => requestAnimationFrame(placeControls));
+
+  /* ?print-pdf で開かれたら、PDFレイアウト完了後に印刷ダイアログを自動で開く */
+  if (/print-pdf/gi.test(window.location.search)) {
+    let printed = false;
+    const doPrint = () => { if (!printed) { printed = true; window.print(); } };
+    Reveal.on('pdf-ready', doPrint);
+    setTimeout(doPrint, 3000); // イベントを取り逃した場合の保険
+  }
+})();
+</script>
+</body>
+</html>
