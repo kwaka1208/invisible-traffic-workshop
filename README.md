@@ -4,6 +4,14 @@ Raspberry PiとPi-holeを使って、ふだんは見えない通信を「見え�
 
 ニュースサイトを1ページ開くだけで、たくさんの通信が起きています。参加者はそれを画面で見て驚き、架空のオフィスの通信ログを「止める・通す」に仕分けて、チームの通信ルールをつくります。セキュリティを「詳しい人が決めること」から「自分も判断に関われること」へ近づけるのがねらいです。
 
+**公開ページ：<https://kwaka1208.github.io/invisible-traffic-workshop/>**
+
+| ページ | 内容 |
+|---|---|
+| [スライド](https://kwaka1208.github.io/invisible-traffic-workshop/slides/) | 研修で映すスライド。ブラウザで開くだけで使える |
+| [印刷用教材（A4）](https://kwaka1208.github.io/invisible-traffic-workshop/materials/a4.html) | ログカード、観点カード、班番号の札、アンケート |
+| [印刷用教材（A3）](https://kwaka1208.github.io/invisible-traffic-workshop/materials/a3.html) | 仕分けシート、ルールシート |
+
 ## 対象
 
 - 企業・団体の全社員向け研修（ITの前提知識は問わない）
@@ -13,10 +21,10 @@ Raspberry PiとPi-holeを使って、ふだんは見えない通信を「見え�
 
 | フォルダ | 内容 |
 |---|---|
-| [`program/`](program/) | プログラム案（タイムテーブル、進め方、道具リスト、ログカード、セルフレビュー） |
-| [`setup/`](setup/) | Pi-holeと研修用Wi-Fiのセットアップ手順 |
-| [`slides/`](slides/) | 研修で映すスライド（ブラウザで `index.html` を開く） |
-| [`materials/`](materials/) | 印刷して使う教材（ログカード、仕分けシート、ルールシートなど） |
+| [`program/`](program/timetable.md) | プログラム案（タイムテーブル、進め方、道具リスト、ログカード、セルフレビュー） |
+| [`setup/`](setup/pihole-setup.md) | Pi-holeと研修用Wi-Fiのセットアップ手順 |
+| [`slides/`](slides/index.html) | 研修で映すスライド |
+| [`materials/`](materials/README.md) | 印刷して使う教材と、印刷部数の目安 |
 
 ## 必要な機材
 
