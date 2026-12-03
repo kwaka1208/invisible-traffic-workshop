@@ -13,6 +13,9 @@ hero:
       link: slides/
       icon: external
       variant: minimal
+      attrs:
+        target: _blank
+        rel: noopener
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
@@ -41,6 +44,6 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 <CardGrid>
   <LinkCard title="プログラム" href="program/overview/" description="ねらい、タイムテーブル、進め方、準備と運営" />
   <LinkCard title="Pi-hole セットアップ手順" href="setup/pihole-setup/" description="研修用Wi-FiとPi-holeの準備" />
-  <LinkCard title="スライド" href="slides/" description="研修で映すスライド。ブラウザで開くだけで使えます" />
+  <LinkCard title="スライド" href="slides/" description="研修で映すスライド。ブラウザで開くだけで使えます（新しいタブで開きます）" target="_blank" rel="noopener" />
   <LinkCard title="印刷用教材" href="materials/" description="ログカード、仕分けシート、ルールシートなど" />
 </CardGrid>

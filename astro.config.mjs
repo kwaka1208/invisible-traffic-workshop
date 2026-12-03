@@ -23,7 +23,7 @@ export default defineConfig({
         {
           label: '教材',
           items: [
-            { label: 'スライド', link: '/slides/', attrs: { target: '_blank' } },
+            { label: 'スライド', link: '/slides/', attrs: { target: '_blank', rel: 'noopener' } },
             'materials',
           ],
         },
