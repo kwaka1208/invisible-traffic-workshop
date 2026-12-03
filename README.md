@@ -2,43 +2,35 @@
 
 Raspberry PiとPi-holeを使って、ふだんは見えない通信を「見える化」する90分の研修キットです。
 
-ニュースサイトを1ページ開くだけで、たくさんの通信が起きています。参加者はそれを画面で見て驚き、架空のオフィスの通信ログを「止める・通す」に仕分けて、チームの通信ルールをつくります。セキュリティを「詳しい人が決めること」から「自分も判断に関われること」へ近づけるのがねらいです。
-
 **公開ページ：<https://kwaka1208.github.io/invisible-traffic-workshop/>**
+
+プログラム、セットアップ手順、スライド、印刷用教材は、すべて公開ページから見られます。
 
 | ページ | 内容 |
 |---|---|
-| [スライド](https://kwaka1208.github.io/invisible-traffic-workshop/slides/) | 研修で映すスライド。ブラウザで開くだけで使える |
-| [印刷用教材（A4）](https://kwaka1208.github.io/invisible-traffic-workshop/materials/a4.html) | ログカード、観点カード、班番号の札、アンケート |
-| [印刷用教材（A3）](https://kwaka1208.github.io/invisible-traffic-workshop/materials/a3.html) | 仕分けシート、ルールシート |
+| [プログラム](https://kwaka1208.github.io/invisible-traffic-workshop/program/overview/) | ねらい、タイムテーブル、進め方、準備と運営、ログカード |
+| [Pi-hole セットアップ手順](https://kwaka1208.github.io/invisible-traffic-workshop/setup/pihole-setup/) | 研修用Wi-FiとPi-holeの準備 |
+| [スライド](https://kwaka1208.github.io/invisible-traffic-workshop/slides/) | 研修で映すスライド |
+| [印刷用教材](https://kwaka1208.github.io/invisible-traffic-workshop/materials/) | ログカード、仕分けシート、ルールシートなど |
 
-## 対象
+## リポジトリの構成
 
-- 企業・団体の全社員向け研修（ITの前提知識は問わない）
-- 10名前後、90分
+公開ページは [Astro](https://astro.build/) と [Starlight](https://starlight.astro.build/) でつくっています。`main` にpushすると、GitHub Actions が自動でビルドして公開します。
 
-## 中身
-
-| フォルダ | 内容 |
+| 場所 | 中身 |
 |---|---|
-| [`program/`](program/timetable.md) | プログラム案（タイムテーブル、進め方、道具リスト、ログカード、セルフレビュー） |
-| [`setup/`](setup/pihole-setup.md) | Pi-holeと研修用Wi-Fiのセットアップ手順 |
-| [`slides/`](slides/index.html) | 研修で映すスライド |
-| [`materials/`](materials/README.md) | 印刷して使う教材と、印刷部数の目安 |
+| `src/content/docs/` | 公開ページの文章（Markdown） |
+| `public/slides/` | スライド（reveal.js の HTML） |
+| `public/materials/` | 印刷用教材（A4・A3 の HTML） |
+| `astro.config.mjs` | サイトの設定とサイドバーの並び |
 
-## 必要な機材
+手元で確認するときは、Node.js 22.12 以上を入れて次を実行します。
 
-- Raspberry Pi（Pi-hole設定済み）1台
-- モバイルルーター 1台（会社のネットワークとは切り離す）
-- 研修用タブレット 4台（班用3台＋予備）
-- 投影用PCとプロジェクター
-
-詳しくは [`program/timetable.md`](program/timetable.md) の道具リストを参照してください。
-
-## 注意
-
-- ログカードのドメイン名はすべて架空です。例示用に予約されている `.example` を使っています
-- 研修では参加者の私物や会社支給の端末をつなぎません。画面に映るのは研修用端末の通信だけです
+```bash
+npm install
+npm run dev     # http://localhost:4321/invisible-traffic-workshop/ で確認できる
+npm run build   # dist/ に公開用のファイルができる
+```
 
 ## ライセンス
 

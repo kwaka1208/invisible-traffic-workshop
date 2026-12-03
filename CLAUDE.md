@@ -15,4 +15,13 @@
 - 公開リポジトリ。**実在の社名・個人名・実際に取得した通信ログを入れない**
 - ログカードや例に使うドメイン名は、例示用に予約されている `.example` だけを使う
 - 文章は日本語。参加者や研修担当者が読む前提で、専門用語は噛み砕く
-- プログラムの時間配分を変えたら、`program/timetable.md` の「配分」の行と時間調整の方針も合わせて直す
+- プログラムの時間配分を変えたら、`src/content/docs/program/timetable.md` の「配分」の行と、`src/content/docs/program/operations.md` の時間調整の方針も合わせて直す
+- スライドの構成を変えたら、タイムテーブルの「道具・準備」列にあるスライド名も合わせて直す
+
+## サイトの構成
+
+- 公開ページは Astro + Starlight。`main` へのpushで GitHub Actions（`.github/workflows/deploy.yml`）が GitHub Pages に公開する
+- 文章は `src/content/docs/` に Markdown で書く。frontmatter の `title` と `description` は必須
+- スライド（`public/slides/`）と印刷用教材（`public/materials/`）は手書きの HTML。ビルドで加工されず、そのまま公開される
+- サイトは `/invisible-traffic-workshop` の下で公開される。Markdown の中のリンクは相対パスで書く（`/` で始めると base が付かず、リンク切れになる）
+- 変更したら `npm run build` が通ることを確かめてから push する

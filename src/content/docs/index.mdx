@@ -1,0 +1,46 @@
+---
+title: 見えない通信を見てみよう
+description: Raspberry PiとPi-holeで、ふだん見えない通信を見える化する90分の研修キット
+template: splash
+hero:
+  title: 見えない通信を<br>見てみよう
+  tagline: Raspberry PiとPi-holeで、ふだん見えない通信を「見える化」する90分の研修キット。止める？通す？を自分たちで決める体験を通して、ネットのしくみへの関心を深めます。
+  actions:
+    - text: プログラムを見る
+      link: program/overview/
+      icon: right-arrow
+    - text: スライドを開く
+      link: slides/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## どんな研修か
+
+ニュースサイトを1ページ開くだけで、たくさんの通信が起きています。参加者はそれを画面で見て驚き、架空のオフィスの通信ログを「止める・通す」に仕分けて、チームの通信ルールをつくります。セキュリティを「詳しい人が決めること」から「自分も判断に関われること」へ近づけるのがねらいです。
+
+<CardGrid>
+  <Card title="対象" icon="seti:users">
+    企業・団体の全社員向け研修。ITの前提知識は問いません。
+  </Card>
+  <Card title="人数と時間" icon="seti:clock">
+    10名前後（3班）、90分。
+  </Card>
+  <Card title="会場" icon="laptop">
+    プロジェクターがあり、机を動かせる部屋。
+  </Card>
+  <Card title="ログはすべて架空" icon="approve-check">
+    例示用の `.example` ドメインだけを使い、実在の社名や通信記録は使いません。
+  </Card>
+</CardGrid>
+
+## キットの中身
+
+<CardGrid>
+  <LinkCard title="プログラム" href="program/overview/" description="ねらい、タイムテーブル、進め方、準備と運営" />
+  <LinkCard title="Pi-hole セットアップ手順" href="setup/pihole-setup/" description="研修用Wi-FiとPi-holeの準備" />
+  <LinkCard title="スライド" href="slides/" description="研修で映すスライド。ブラウザで開くだけで使えます" />
+  <LinkCard title="印刷用教材" href="materials/" description="ログカード、仕分けシート、ルールシートなど" />
+</CardGrid>

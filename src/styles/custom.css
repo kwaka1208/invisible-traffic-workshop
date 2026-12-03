@@ -1,0 +1,16 @@
+/* スライド・教材と同じ配色（ネイビー × テラコッタ）に寄せる */
+:root {
+  --sl-color-accent-low: #2a1d16;
+  --sl-color-accent: #c2734a;
+  --sl-color-accent-high: #f0cdb8;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #f5e3d8;
+  --sl-color-accent: #a65b35;
+  --sl-color-accent-high: #202f55;
+}
+
+/* 表の1列目（時刻・項目など）は折り返さない */
+.sl-markdown-content table td:first-child {
+  white-space: nowrap;
+}
